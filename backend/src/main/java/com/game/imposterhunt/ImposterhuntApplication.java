@@ -10,4 +10,7 @@ public class ImposterhuntApplication {
 		SpringApplication.run(ImposterhuntApplication.class, args);
 	}
 
+	// hello
+
 }
+
