@@ -7,6 +7,7 @@ import com.game.imposterhunt.repository.RoomRepository;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -16,7 +17,7 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
-@CrossOrigin(origins = "http://localhost:4200")
+@CrossOrigin(origins = "${app.cors.allowed-origins:http://localhost:4200}")
 @RestController
 @RequestMapping("/api/rooms")
 public class RoomController {
@@ -594,6 +595,7 @@ public class RoomController {
     // CAST VOTE
     // =========================================================
 
+    @Transactional
     @PostMapping("/{roomCode}/vote")
     public ResponseEntity<?> castVote(
             @PathVariable String roomCode,
@@ -1182,6 +1184,52 @@ public class RoomController {
 
                         "message",
                         message
+                )
+        );
+    }
+
+    // =========================================================
+    // RESET ROOM (PLAY AGAIN)
+    // =========================================================
+
+    @Transactional
+    @PostMapping("/{roomCode}/reset")
+    public ResponseEntity<?> resetRoom(
+            @PathVariable String roomCode) {
+
+        Room room = roomRepository
+                .findByRoomCode(roomCode.toUpperCase())
+                .orElse(null);
+
+        if (room == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "Room not found"));
+        }
+
+        List<Player> players =
+                playerRepository.findByRoom_Id(room.getId());
+
+        for (Player player : players) {
+            player.setActive(true);
+            player.setVotedFor(null);
+            player.setRole(null);
+            player.setAssignedWord(null);
+            playerRepository.save(player);
+        }
+
+        room.setLastEliminatedPlayer(null);
+        room.setLastEliminatedPlayerId(null);
+        room.setLastEliminatedPlayerRole(null);
+        room.setLastGameMessage(null);
+        room.setStatus("WAITING");
+
+        roomRepository.save(room);
+
+        return ResponseEntity.ok(
+                Map.of(
+                        "message", "Room reset successfully!",
+                        "roomCode", room.getRoomCode(),
+                        "status", room.getStatus()
                 )
         );
     }
