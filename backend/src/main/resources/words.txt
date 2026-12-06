@@ -1,0 +1,116 @@
+# Format: Word | Category | Balanced Hint
+# Medium hints: enough direction to bluff, without giving away the exact word immediately.
+
+# Food & Drink
+Pizza | Food & Drink | Oven-baked with toppings
+Sushi | Food & Drink | Bite-sized with rice
+Biryani | Food & Drink | Spiced layered rice
+Coffee | Food & Drink | Roasted caffeine
+Ice Cream | Food & Drink | Scooped & frozen
+Chocolate | Food & Drink | Cocoa sweetness
+Popcorn | Food & Drink | Salted movie snack
+Burger | Food & Drink | Stacked in a bun
+Mango | Food & Drink | Juicy tropical fruit
+Pasta | Food & Drink | Boiled & sauced
+Taco | Food & Drink | Folded & savory
+Pancake | Food & Drink | Griddle breakfast
+Watermelon | Food & Drink | Red & seedy
+Samosa | Food & Drink | Crispy stuffed triangle
+
+# Places
+Airport | Places | Boarding & luggage
+Library | Places | Shelves & silence
+Hospital | Places | Wards & checkups
+Beach | Places | Waves & shoreline
+Cinema | Places | Big screen & tickets
+Museum | Places | Exhibits & history
+Stadium | Places | Bleachers & cheering
+Gym | Places | Weights & cardio
+Supermarket | Places | Aisles & shopping cart
+Bakery | Places | Freshly baked pastries
+Amusement Park | Places | Rides & rollercoasters
+Train Station | Places | Platforms & tracks
+Subway | Places | Underground transit
+Hotel | Places | Check-in & lobby
+
+# Animals
+Elephant | Animals | Safari giant
+Penguin | Animals | Flightless swimmer
+Dolphin | Animals | Playful ocean mammal
+Owl | Animals | Nocturnal bird
+Chameleon | Animals | Color-changing reptile
+Kangaroo | Animals | Jumping marsupial
+Octopus | Animals | Eight-armed sea creature
+Peacock | Animals | Colorful tail feathers
+Cheetah | Animals | Fastest land runner
+Turtle | Animals | Armored shell
+Flamingo | Animals | Long-legged pink bird
+Wolf | Animals | Howling pack hunter
+
+# Objects & Everyday Things
+Camera | Objects | Lens & shutter
+Umbrella | Objects | Folds against rain
+Mirror | Objects | Glass reflection
+Compass | Objects | Points north
+Backpack | Objects | Strapped for travel
+Headphones | Objects | Over-ear audio
+Alarm Clock | Objects | Morning wake-up
+Candle | Objects | Wax & flame
+Passport | Objects | International ID
+Key | Objects | Opens locks
+Sunglasses | Objects | Tinted eyewear
+Suitcase | Objects | Packed for trips
+Watch | Objects | Worn on wrist
+Ladder | Objects | Steps for height
+
+# Music, Sports & Entertainment
+Guitar | Music & Sports | Plucked strings
+Cricket | Music & Sports | Wickets & overs
+Football | Music & Sports | Goals & penalties
+Chess | Music & Sports | Check & strategy
+Piano | Music & Sports | Keys & pedals
+Basketball | Music & Sports | Hoops & dribbling
+Swimming | Music & Sports | Laps in water
+Marathon | Music & Sports | Long-distance race
+Karaoke | Music & Sports | Singing with lyrics
+Magic Show | Entertainment | Illusions on stage
+Board Game | Entertainment | Dice & turns
+Video Game | Entertainment | Controller & levels
+
+# Professions & Roles
+Doctor | Professions | Clinic & diagnosis
+Detective | Professions | Clues & cases
+Chef | Professions | Kitchen & recipes
+Pilot | Professions | Cockpit & altitude
+Firefighter | Professions | Hose & rescue
+Astronaut | Professions | Spacewalk & orbit
+Photographer | Professions | Framing & lighting
+Teacher | Professions | Classroom & lessons
+Magician | Professions | Tricks & illusions
+Architect | Professions | Designs buildings
+Journalist | Professions | Interviews & headlines
+Lifeguard | Professions | Poolside watch
+
+# Nature & Weather
+Mountain | Nature & Weather | Peaks & trails
+Rainbow | Nature & Weather | Colors after rain
+Volcano | Nature & Weather | Lava & crater
+Desert | Nature & Weather | Dunes & dry heat
+Waterfall | Nature & Weather | Cascading river
+Snowflake | Nature & Weather | Unique ice crystal
+Lightning | Nature & Weather | Electric sky flash
+Tornado | Nature & Weather | Funnel windstorm
+Forest | Nature & Weather | Dense trees
+Island | Nature & Weather | Land in water
+Sunset | Nature & Weather | Dusk colors
+Glacier | Nature & Weather | Moving ice mass
+
+# Technology & Modern Life
+Wi-Fi | Technology | Wireless signal
+Smartphone | Technology | Touchscreen device
+Password | Technology | Secret login
+GPS | Technology | Route navigation
+Drone | Technology | Remote flying device
+Robot | Technology | Automated machine
+Satellite | Technology | Space relay
+Podcast | Technology | Audio episodes

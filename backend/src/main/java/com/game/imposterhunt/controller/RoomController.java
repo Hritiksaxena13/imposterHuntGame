@@ -4,6 +4,7 @@ import com.game.imposterhunt.entity.Player;
 import com.game.imposterhunt.entity.Room;
 import com.game.imposterhunt.repository.PlayerRepository;
 import com.game.imposterhunt.repository.RoomRepository;
+import com.game.imposterhunt.service.WordService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,13 +25,16 @@ public class RoomController {
 
     private final RoomRepository roomRepository;
     private final PlayerRepository playerRepository;
+    private final WordService wordService;
 
     public RoomController(
             RoomRepository roomRepository,
-            PlayerRepository playerRepository) {
+            PlayerRepository playerRepository,
+            WordService wordService) {
 
         this.roomRepository = roomRepository;
         this.playerRepository = playerRepository;
+        this.wordService = wordService;
     }
 
     // =========================================================
@@ -300,89 +304,13 @@ public class RoomController {
     }
 
     // =========================================================
-    // WORDS
-    // =========================================================
-
-    private static final List<String> WORDS = List.of(
-            "Pizza",
-            "Cricket",
-            "Airport",
-            "Elephant",
-            "Guitar",
-            "Mountain",
-            "Chocolate",
-            "Doctor",
-            "Library",
-            "Football",
-            "Rainbow",
-            "Camera"
-    );
-
-    // =========================================================
-    // HINTS
-    // =========================================================
-
-    private static final Map<String, String> HINTS = Map.ofEntries(
-
-            Map.entry("Pizza", "Italian food"),
-
-            Map.entry("Cricket", "Bat and ball"),
-
-            Map.entry("Airport", "Flights and runways"),
-
-            Map.entry(
-                    "Elephant",
-                    "Large animal with a trunk"
-            ),
-
-            Map.entry(
-                    "Guitar",
-                    "Musical instrument with strings"
-            ),
-
-            Map.entry(
-                    "Mountain",
-                    "High natural landform"
-            ),
-
-            Map.entry(
-                    "Chocolate",
-                    "Sweet treat made from cocoa"
-            ),
-
-            Map.entry(
-                    "Doctor",
-                    "Treats sick people"
-            ),
-
-            Map.entry(
-                    "Library",
-                    "Place full of books"
-            ),
-
-            Map.entry(
-                    "Football",
-                    "Goal and a ball"
-            ),
-
-            Map.entry(
-                    "Rainbow",
-                    "Appears after rain"
-            ),
-
-            Map.entry(
-                    "Camera",
-                    "Used to capture moments"
-            )
-    );
-
-    // =========================================================
     // START GAME
     // =========================================================
 
     @PostMapping("/{roomCode}/start")
     public ResponseEntity<?> startGame(
-            @PathVariable String roomCode) {
+            @PathVariable String roomCode,
+            @RequestBody(required = false) Map<String, String> request) {
 
         Room room = roomRepository
                 .findByRoomCode(roomCode.toUpperCase())
@@ -391,6 +319,11 @@ public class RoomController {
         if (room == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(Map.of("error", "Room not found"));
+        }
+
+        if (!isHost(room, request)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("error", "Only the host can start the game"));
         }
 
         if (!"WAITING".equals(room.getStatus())) {
@@ -412,11 +345,7 @@ public class RoomController {
                     ));
         }
 
-        String secretWord =
-                WORDS.get(
-                        ThreadLocalRandom.current()
-                                .nextInt(WORDS.size())
-                );
+        String secretWord = wordService.getRandomWord();
 
         // Exactly ONE imposter
         int imposterIndex =
@@ -477,7 +406,8 @@ public class RoomController {
 
     @PostMapping("/{roomCode}/discussion")
     public ResponseEntity<?> startDiscussion(
-            @PathVariable String roomCode) {
+            @PathVariable String roomCode,
+            @RequestBody(required = false) Map<String, String> request) {
 
         Room room = roomRepository
                 .findByRoomCode(roomCode.toUpperCase())
@@ -486,6 +416,11 @@ public class RoomController {
         if (room == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(Map.of("error", "Room not found"));
+        }
+
+        if (!isHost(room, request)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("error", "Only the host can start discussion"));
         }
 
         if (!"IN_PROGRESS".equals(room.getStatus())) {
@@ -518,7 +453,8 @@ public class RoomController {
 
     @PostMapping("/{roomCode}/voting")
     public ResponseEntity<?> startVoting(
-            @PathVariable String roomCode) {
+            @PathVariable String roomCode,
+            @RequestBody(required = false) Map<String, String> request) {
 
         Room room = roomRepository
                 .findByRoomCode(roomCode.toUpperCase())
@@ -527,6 +463,11 @@ public class RoomController {
         if (room == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(Map.of("error", "Room not found"));
+        }
+
+        if (!isHost(room, request)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("error", "Only the host can start voting"));
         }
 
         if (!"DISCUSSION".equals(room.getStatus())) {
@@ -1125,6 +1066,21 @@ public class RoomController {
         String message;
         String word;
         String hint = "";
+        String category = "";
+
+        String secretWord =
+                playerRepository
+                        .findByRoom_Id(room.getId())
+                        .stream()
+                        .map(Player::getAssignedWord)
+                        .filter(assignedWord ->
+                                assignedWord != null)
+                        .findFirst()
+                        .orElse(null);
+
+        if (secretWord != null) {
+            category = wordService.getCategory(secretWord);
+        }
 
         // =====================================================
         // IMPOSTER
@@ -1137,23 +1093,8 @@ public class RoomController {
 
             word = "";
 
-            String secretWord =
-                    playerRepository
-                            .findByRoom_Id(room.getId())
-                            .stream()
-                            .map(Player::getAssignedWord)
-                            .filter(assignedWord ->
-                                    assignedWord != null)
-                            .findFirst()
-                            .orElse(null);
-
             if (secretWord != null) {
-
-                hint =
-                        HINTS.getOrDefault(
-                                secretWord,
-                                "Think of something related to the secret word."
-                        );
+                hint = wordService.getHint(secretWord);
             }
 
         } else {
@@ -1179,6 +1120,9 @@ public class RoomController {
                         "word",
                         word,
 
+                        "category",
+                        category,
+
                         "hint",
                         hint,
 
@@ -1195,7 +1139,8 @@ public class RoomController {
     @Transactional
     @PostMapping("/{roomCode}/reset")
     public ResponseEntity<?> resetRoom(
-            @PathVariable String roomCode) {
+            @PathVariable String roomCode,
+            @RequestBody(required = false) Map<String, String> request) {
 
         Room room = roomRepository
                 .findByRoomCode(roomCode.toUpperCase())
@@ -1204,6 +1149,11 @@ public class RoomController {
         if (room == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(Map.of("error", "Room not found"));
+        }
+
+        if (!isHost(room, request)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("error", "Only the host can reset the room"));
         }
 
         List<Player> players =
@@ -1232,5 +1182,14 @@ public class RoomController {
                         "status", room.getStatus()
                 )
         );
+    }
+
+    private boolean isHost(Room room, Map<String, String> request) {
+        if (request == null) {
+            return false;
+        }
+        String hostName = request.get("hostName");
+        return hostName != null
+                && room.getHostName().equalsIgnoreCase(hostName.trim());
     }
 }
