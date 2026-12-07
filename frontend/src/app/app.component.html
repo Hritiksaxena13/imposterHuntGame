@@ -1,0 +1,331 @@
+<div class="page">
+  <!-- Celebration popper / confetti overlay -->
+  <div class="confetti-burst" *ngIf="showCelebration" aria-hidden="true">
+    <span
+      class="confetti-piece"
+      *ngFor="let item of confettiPieces; let i = index"
+      [style.--i]="i">
+    </span>
+  </div>
+<!-- sasn -->
+  <!-- Subtle tabletop corner props (purely decorative) -->
+  <div class="table-prop prop-card-tl" aria-hidden="true"></div>
+  <div class="table-prop prop-die-tl" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <div class="table-prop prop-chip-tr" aria-hidden="true">10</div>
+  <div class="table-prop prop-card-tr" aria-hidden="true"></div>
+  <div class="table-prop prop-die-bl" aria-hidden="true">
+    <span></span><span></span><span></span>
+  </div>
+  <div class="table-prop prop-chip-br" aria-hidden="true">1</div>
+  <div class="table-prop prop-card-br" aria-hidden="true"></div>
+
+  <main class="container">
+    <!-- BRAND HEADER -->
+    <header class="brand-header">
+      <div class="brand-mark">
+        <span class="brand-icon">🎭</span>
+        <span class="brand-title">ImposterHunt<span>.</span></span>
+      </div>
+      <p class="brand-subtitle" *ngIf="view === 'home'">
+        Everyone gets the same secret word — except the imposter. Find them.
+      </p>
+      <p class="brand-subtitle" *ngIf="view !== 'home' && roomCode">
+        Room <strong>{{ roomCode }}</strong>
+      </p>
+    </header>
+
+    <!-- TOP ALERT BANNERS -->
+    <div class="alert-banner alert-error" *ngIf="errorMessage">
+      <span>⚠️</span>
+      <span>{{ errorMessage }}</span>
+    </div>
+
+    <div class="alert-banner alert-success" *ngIf="successMessage">
+      <span>✓</span>
+      <span>{{ successMessage }}</span>
+    </div>
+
+    <!-- HOME SCREEN -->
+    <ng-container *ngIf="view === 'home'">
+      <div class="sheet-card">
+        <div class="sheet-row sheet-row-stack">
+          <label class="row-label" for="playerName">Your Name</label>
+          <input
+            id="playerName"
+            type="text"
+            class="row-input"
+            placeholder="Enter your name..."
+            maxlength="20"
+            [(ngModel)]="playerName"
+            (input)="errorMessage = ''">
+        </div>
+
+        <div class="sheet-footer-action">
+          <button class="red-cta" type="button" [disabled]="loading" (click)="createRoom()">
+            {{ loading ? 'Creating Room...' : 'Create Room' }}
+          </button>
+        </div>
+
+        <div class="sheet-divider"><span>OR JOIN A ROOM</span></div>
+
+        <div class="sheet-row sheet-join-row">
+          <input
+            type="text"
+            class="row-input code-field"
+            placeholder="6-letter code"
+            maxlength="6"
+            [(ngModel)]="roomCodeInput"
+            (input)="roomCodeInput = roomCodeInput.toUpperCase(); errorMessage = ''">
+
+          <button class="soft-pill-btn" type="button" [disabled]="loading" (click)="joinRoom()">
+            {{ loading ? 'Wait...' : 'Join' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- INFO PILLS & CARDS (inspired by tabletop party style) -->
+      <div class="pill-row">
+        <span class="info-pill">👥 3+ players</span>
+        <span class="info-pill">🎭 8 categories · 95+ words</span>
+        <span class="info-pill">Free · no sign-up</span>
+      </div>
+
+      <div class="feature-stack">
+        <div class="feature-card">
+          <span class="feature-emoji">🕵️</span>
+          <div>
+            <h3>Find the Imposter</h3>
+            <p>One person is faking it. Listen closely to their clues and catch them in the vote.</p>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <span class="feature-emoji">🤫</span>
+          <div>
+            <h3>Secret Words &amp; Hints</h3>
+            <p>Crew members share one secret word; the Imposter gets the category and a subtle hint.</p>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <span class="feature-emoji">🗳️</span>
+          <div>
+            <h3>Live Synchronized Voting</h3>
+            <p>Everyone votes privately on their own device with real-time vote progress.</p>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- WAITING ROOM SCREEN -->
+    <ng-container *ngIf="view === 'room'">
+      <div class="sheet-card">
+        <div class="sheet-row">
+          <div>
+            <span class="row-label">Room Code</span>
+            <div class="code-display">{{ roomCode }}</div>
+          </div>
+          <button class="soft-pill-btn" type="button" (click)="copyRoomCode()">
+            Copy Code
+          </button>
+        </div>
+
+        <div class="sheet-row sheet-subhead">
+          <span class="row-label">Players in Room</span>
+          <span class="count-badge">{{ players.length }} joined</span>
+        </div>
+
+        <div class="grouped-list" *ngIf="players.length > 0">
+          <div class="list-item" *ngFor="let player of players">
+            <span class="avatar-dot">👤</span>
+            <span class="item-name">{{ player.playerName }}</span>
+            <span class="role-chip chip-host" *ngIf="player.playerName.toLowerCase() === playerName.toLowerCase() && isHost">
+              HOST
+            </span>
+            <span class="role-chip chip-you" *ngIf="player.playerName.toLowerCase() === playerName.toLowerCase() && !isHost">
+              YOU
+            </span>
+          </div>
+        </div>
+
+        <div class="sheet-note">
+          At least 3 players are required to start.
+        </div>
+
+        <div class="sheet-actions">
+          <button class="secondary-btn" type="button" (click)="loadPlayers()" [disabled]="loading">
+            Refresh Players ↻
+          </button>
+
+          <button *ngIf="isHost" class="red-cta" type="button" (click)="startGame()" [disabled]="loading">
+            {{ loading ? 'Starting...' : 'Start Game' }}
+          </button>
+
+          <button *ngIf="!isHost" class="dark-cta" type="button" (click)="revealSecret()" [disabled]="loading">
+            {{ loading ? 'Checking...' : 'Reveal My Role (after start)' }}
+          </button>
+        </div>
+      </div>
+
+      <button class="quiet-link" type="button" (click)="backToHome()">
+        Leave Room
+      </button>
+    </ng-container>
+
+    <!-- GAME SCREEN (SECRET ROLE) -->
+    <ng-container *ngIf="view === 'game' && gameSecret">
+      <div class="sheet-card">
+        <div class="role-banner" [class.role-imposter]="gameSecret.role === 'IMPOSTER'">
+          <span class="role-emoji">{{ gameSecret.role === 'IMPOSTER' ? '🕵️' : '🎭' }}</span>
+          <h2>{{ gameSecret.role === 'IMPOSTER' ? 'You are the Imposter' : 'You are Crew' }}</h2>
+          <p>{{ gameSecret.message }}</p>
+        </div>
+
+        <div class="secret-panel crew-panel" *ngIf="gameSecret.role !== 'IMPOSTER'">
+          <span class="panel-label">YOUR SECRET WORD</span>
+          <strong class="panel-word">{{ gameSecret.word }}</strong>
+          <span class="panel-meta" *ngIf="gameSecret.category">
+            Category: {{ gameSecret.category }}
+          </span>
+        </div>
+
+        <div class="secret-panel imposter-panel" *ngIf="gameSecret.role === 'IMPOSTER'">
+          <span class="panel-label">CATEGORY</span>
+          <strong class="panel-subword">{{ gameSecret.category || 'General' }}</strong>
+          <span class="panel-label" style="margin-top: 14px;">YOUR HINT</span>
+          <strong class="panel-subword">{{ gameSecret.hint || 'Use the clues from other players to figure out the word.' }}</strong>
+        </div>
+
+        <div class="sheet-note">
+          🤫 Keep your screen hidden from other players.
+        </div>
+
+        <div class="sheet-actions" *ngIf="isHost">
+          <button class="red-cta" type="button" [disabled]="loading" (click)="startDiscussion()">
+            {{ loading ? 'Starting Discussion...' : 'Start Discussion' }}
+          </button>
+        </div>
+
+        <div class="waiting-banner" *ngIf="!isHost">
+          ⏳ Waiting for the host to start discussion...
+        </div>
+      </div>
+
+      <button class="quiet-link" type="button" (click)="backToHome()">
+        Back to Home
+      </button>
+    </ng-container>
+
+    <!-- DISCUSSION / GAME OVER SCREEN -->
+    <ng-container *ngIf="view === 'discussion'">
+      <div class="sheet-card">
+        <div class="role-banner" [class.role-imposter]="gameOver && !showCelebration" [class.role-won]="showCelebration">
+          <span class="role-emoji">{{ gameOver ? (showCelebration ? '🎉' : '🏆') : '🗣️' }}</span>
+          <h2>{{ gameOver ? 'Round Complete!' : 'Discussion Time' }}</h2>
+          <p *ngIf="!gameOver">
+            Talk with the other players and figure out who is faking it.
+          </p>
+        </div>
+
+        <div class="secret-panel neutral-panel" *ngIf="!gameOver">
+          <span class="panel-label">VERBAL CLUES</span>
+          <p class="panel-desc">
+            There are no clues to submit in the app. Discuss freely and vote when the host is ready.
+          </p>
+        </div>
+
+        <div class="sheet-actions" *ngIf="isHost && !gameOver">
+          <button class="red-cta" type="button" [disabled]="loading" (click)="startVoting()">
+            {{ loading ? 'Opening Votes...' : 'Start Voting' }}
+          </button>
+        </div>
+
+        <div class="sheet-actions" *ngIf="isHost && gameOver">
+          <button class="red-cta" type="button" [disabled]="loading" (click)="playAgain()">
+            {{ loading ? 'Resetting...' : 'Play Again ↻' }}
+          </button>
+        </div>
+
+        <div class="waiting-banner" *ngIf="!isHost && !gameOver">
+          ⏳ Waiting for the host to start voting...
+        </div>
+
+        <div class="waiting-banner" *ngIf="!isHost && gameOver">
+          ⏳ Waiting for the host to start the next round...
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- VOTING SCREEN -->
+    <ng-container *ngIf="view === 'voting'">
+      <div class="sheet-card">
+        <div class="role-banner">
+          <span class="role-emoji">🗳️</span>
+          <h2>Cast Your Vote</h2>
+          <p>Tap the player you suspect is the Imposter.</p>
+          <div class="vote-pill" *ngIf="totalVotingPlayers > 0">
+            {{ votesCast }}/{{ totalVotingPlayers }} players voted
+          </div>
+        </div>
+
+        <div class="player-voting-list">
+          <button
+            *ngFor="let player of players"
+            type="button"
+            class="vote-player"
+            [class.selected]="selectedPlayerId === player.id"
+            [disabled]="
+              player.id === currentPlayerId ||
+              !player.active ||
+              loading ||
+              hasVoted
+            "
+            (click)="selectedPlayerId = player.id">
+            <span class="avatar-dot">👤</span>
+            <span class="vote-player-name">
+              {{ player.playerName }}
+              <small *ngIf="player.id === currentPlayerId">(You)</small>
+              <small *ngIf="!player.active">(Eliminated)</small>
+            </span>
+            <span class="vote-check" *ngIf="selectedPlayerId === player.id">✓</span>
+          </button>
+        </div>
+
+        <div class="sheet-actions">
+          <button
+            class="red-cta"
+            type="button"
+            [disabled]="selectedPlayerId === null || loading || hasVoted"
+            (click)="castVote()">
+            {{ loading ? 'Submitting Vote...' : (hasVoted ? 'Vote Submitted' : 'Vote') }}
+          </button>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ELIMINATED SCREEN -->
+    <ng-container *ngIf="view === 'eliminated'">
+      <div class="sheet-card">
+        <div class="role-banner role-imposter">
+          <span class="role-emoji">💀</span>
+          <h2>You have been eliminated.</h2>
+          <p class="eliminated-highlight">You were NOT the Imposter.</p>
+        </div>
+
+        <div class="sheet-note">
+          You can no longer vote or participate in this round. Wait for the game to finish or return home.
+        </div>
+      </div>
+
+      <button class="quiet-link" type="button" (click)="backToHome()">
+        Back to Home
+      </button>
+    </ng-container>
+
+    <footer class="footer-note">
+      ImposterHunt · Online Party Game
+    </footer>
+  </main>
+</div>
