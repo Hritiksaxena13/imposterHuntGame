@@ -77,7 +77,40 @@ export class AppComponent implements OnDestroy {
     'game' |
     'discussion' |
     'voting' |
-    'eliminated' = 'home';
+    'eliminated' |
+    'local' = 'home';
+
+  playMode: 'online' | 'local' = 'online';
+  localPlayerNames: string[] = ['Player 1', 'Player 2', 'Player 3'];
+  localPlayers: { name: string; role: 'PLAYER' | 'IMPOSTER'; active: boolean }[] = [];
+  localWord = '';
+  localCategory = '';
+  localHint = '';
+  localRevealIndex = 0;
+  localPhase: 'handoff' | 'reveal' | 'discussion' | 'voting' | 'gameover' = 'handoff';
+  localSelectedIndex: number | null = null;
+
+  private readonly LOCAL_WORDS = [
+    { word: 'Pizza', category: 'Food & Drink', hint: 'Oven-baked with toppings' },
+    { word: 'Sushi', category: 'Food & Drink', hint: 'Bite-sized with rice' },
+    { word: 'Coffee', category: 'Food & Drink', hint: 'Roasted caffeine' },
+    { word: 'Airport', category: 'Places', hint: 'Boarding & luggage' },
+    { word: 'Library', category: 'Places', hint: 'Shelves & silence' },
+    { word: 'Beach', category: 'Places', hint: 'Waves & shoreline' },
+    { word: 'Elephant', category: 'Animals', hint: 'Safari giant' },
+    { word: 'Penguin', category: 'Animals', hint: 'Flightless swimmer' },
+    { word: 'Camera', category: 'Objects', hint: 'Lens & shutter' },
+    { word: 'Umbrella', category: 'Objects', hint: 'Folds against rain' },
+    { word: 'Guitar', category: 'Music & Sports', hint: 'Plucked strings' },
+    { word: 'Cricket', category: 'Music & Sports', hint: 'Wickets & overs' },
+    { word: 'Football', category: 'Music & Sports', hint: 'Goals & penalties' },
+    { word: 'Doctor', category: 'Professions', hint: 'Clinic & diagnosis' },
+    { word: 'Astronaut', category: 'Professions', hint: 'Spacewalk & orbit' },
+    { word: 'Mountain', category: 'Nature & Weather', hint: 'Peaks & trails' },
+    { word: 'Rainbow', category: 'Nature & Weather', hint: 'Colors after rain' },
+    { word: 'Smartphone', category: 'Technology', hint: 'Touchscreen device' },
+    { word: 'Wi-Fi', category: 'Technology', hint: 'Wireless signal' }
+  ];
 
   isHost = false;
   loading = false;
@@ -1099,5 +1132,121 @@ export class AppComponent implements OnDestroy {
 
     this.stopPlayerPolling();
     this.stopGamePolling();
+  }
+
+  // =========================================================
+  // PASS & PLAY (SINGLE-DEVICE MODE)
+  // =========================================================
+
+  trackByIndex(index: number): number {
+    return index;
+  }
+
+  addLocalPlayer(): void {
+    if (this.localPlayerNames.length >= 12) {
+      return;
+    }
+    this.localPlayerNames.push(`Player ${this.localPlayerNames.length + 1}`);
+  }
+
+  removeLocalPlayer(index: number): void {
+    if (this.localPlayerNames.length <= 3) {
+      return;
+    }
+    this.localPlayerNames.splice(index, 1);
+  }
+
+  startLocalGame(): void {
+    const cleaned = this.localPlayerNames
+      .map((n) => n.trim())
+      .filter((n) => n.length > 0);
+
+    if (cleaned.length < 3) {
+      this.errorMessage = 'At least 3 players are required for Pass & Play.';
+      return;
+    }
+
+    this.clearMessages();
+    this.showCelebration = false;
+
+    const pick = this.LOCAL_WORDS[Math.floor(Math.random() * this.LOCAL_WORDS.length)];
+    this.localWord = pick.word;
+    this.localCategory = pick.category;
+    this.localHint = pick.hint;
+
+    const imposterIdx = Math.floor(Math.random() * cleaned.length);
+    this.localPlayers = cleaned.map((name, idx) => ({
+      name,
+      role: idx === imposterIdx ? 'IMPOSTER' : 'PLAYER',
+      active: true
+    }));
+
+    this.localRevealIndex = 0;
+    this.localPhase = 'handoff';
+    this.localSelectedIndex = null;
+    this.view = 'local';
+  }
+
+  revealLocalRole(): void {
+    this.localPhase = 'reveal';
+  }
+
+  nextLocalPlayer(): void {
+    if (this.localRevealIndex + 1 < this.localPlayers.length) {
+      this.localRevealIndex++;
+      this.localPhase = 'handoff';
+    } else {
+      this.localPhase = 'discussion';
+    }
+  }
+
+  startLocalVoting(): void {
+    this.clearMessages();
+    this.localSelectedIndex = null;
+    this.localPhase = 'voting';
+  }
+
+  eliminateLocalPlayer(): void {
+    if (this.localSelectedIndex === null) {
+      return;
+    }
+    const target = this.localPlayers[this.localSelectedIndex];
+    if (!target || !target.active) {
+      return;
+    }
+
+    target.active = false;
+    this.clearMessages();
+
+    if (target.role === 'IMPOSTER') {
+      this.successMessage = `🎉 ${target.name} was the Imposter! Crew wins!`;
+      this.showCelebration = true;
+      this.localPhase = 'gameover';
+      return;
+    }
+
+    const activeCrew = this.localPlayers.filter((p) => p.active && p.role === 'PLAYER').length;
+    const activeImposters = this.localPlayers.filter((p) => p.active && p.role === 'IMPOSTER').length;
+
+    if (activeImposters >= 1 && activeCrew <= 1) {
+      this.successMessage = `🎉 Imposter wins! (${target.name} was NOT the Imposter.)`;
+      this.showCelebration = true;
+      this.localPhase = 'gameover';
+      return;
+    }
+
+    this.errorMessage = `❌ ${target.name} was NOT the Imposter. Keep discussing!`;
+    this.localSelectedIndex = null;
+    this.localPhase = 'discussion';
+  }
+
+  playAgainLocal(): void {
+    this.startLocalGame();
+  }
+
+  exitLocalMode(): void {
+    this.clearMessages();
+    this.showCelebration = false;
+    this.view = 'home';
   }
 }

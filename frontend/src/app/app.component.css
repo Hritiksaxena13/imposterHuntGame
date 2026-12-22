@@ -801,3 +801,66 @@ button:disabled {
   color: #8e8c84;
   text-align: center;
 }
+
+/* =========================================
+   MODE TOGGLE & PASS-AND-PLAY
+   ========================================= */
+
+.mode-toggle {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 5px;
+  margin-bottom: 16px;
+  background: #e5e2d9;
+  border-radius: 999px;
+}
+
+.mode-tab {
+  border: none;
+  background: transparent;
+  padding: 10px 14px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: #6b6a65;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mode-tab.active {
+  background: #ffffff;
+  color: #1c1c1e;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.local-player-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 20px 4px;
+}
+
+.local-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.remove-player-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: none;
+  background: #fee4e6;
+  color: #b41d29;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.remove-player-btn:hover {
+  background: #fcccd1;
+}

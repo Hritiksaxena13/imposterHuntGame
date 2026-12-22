@@ -49,7 +49,24 @@
 
     <!-- HOME SCREEN -->
     <ng-container *ngIf="view === 'home'">
-      <div class="sheet-card">
+      <div class="mode-toggle" role="tablist">
+        <button
+          type="button"
+          class="mode-tab"
+          [class.active]="playMode === 'online'"
+          (click)="playMode = 'online'; errorMessage = ''">
+          🌐 Play Online
+        </button>
+        <button
+          type="button"
+          class="mode-tab"
+          [class.active]="playMode === 'local'"
+          (click)="playMode = 'local'; errorMessage = ''">
+          📱 Pass &amp; Play
+        </button>
+      </div>
+
+      <div class="sheet-card" *ngIf="playMode === 'online'">
         <div class="sheet-row sheet-row-stack">
           <label class="row-label" for="playerName">Your Name</label>
           <input
@@ -81,6 +98,47 @@
 
           <button class="soft-pill-btn" type="button" [disabled]="loading" (click)="joinRoom()">
             {{ loading ? 'Wait...' : 'Join' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- PASS & PLAY SETUP CARD -->
+      <div class="sheet-card" *ngIf="playMode === 'local'">
+        <div class="sheet-row sheet-subhead">
+          <span class="row-label">Players (1 Device)</span>
+          <span class="count-badge">{{ localPlayerNames.length }} players</span>
+        </div>
+
+        <div class="local-player-inputs">
+          <div class="local-input-row" *ngFor="let name of localPlayerNames; let i = index; trackBy: trackByIndex">
+            <input
+              type="text"
+              class="row-input"
+              [placeholder]="'Player ' + (i + 1)"
+              maxlength="20"
+              [(ngModel)]="localPlayerNames[i]">
+            <button
+              type="button"
+              class="remove-player-btn"
+              *ngIf="localPlayerNames.length > 3"
+              (click)="removeLocalPlayer(i)"
+              title="Remove player">
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <div class="sheet-actions">
+          <button
+            class="secondary-btn"
+            type="button"
+            *ngIf="localPlayerNames.length < 12"
+            (click)="addLocalPlayer()">
+            + Add Player
+          </button>
+
+          <button class="red-cta" type="button" (click)="startLocalGame()">
+            Start Pass &amp; Play
           </button>
         </div>
       </div>
@@ -321,6 +379,124 @@
 
       <button class="quiet-link" type="button" (click)="backToHome()">
         Back to Home
+      </button>
+    </ng-container>
+
+    <!-- PASS & PLAY (SINGLE DEVICE) SCREEN -->
+    <ng-container *ngIf="view === 'local'">
+      <!-- HANDOFF -->
+      <div class="sheet-card" *ngIf="localPhase === 'handoff'">
+        <div class="role-banner">
+          <span class="role-emoji">📱</span>
+          <h2>Pass the device to {{ localPlayers[localRevealIndex].name }}</h2>
+          <p>Make sure nobody else is looking at the screen.</p>
+        </div>
+
+        <div class="sheet-actions">
+          <button class="red-cta" type="button" (click)="revealLocalRole()">
+            Tap to Reveal My Role
+          </button>
+        </div>
+      </div>
+
+      <!-- REVEAL -->
+      <div class="sheet-card" *ngIf="localPhase === 'reveal'">
+        <div class="role-banner" [class.role-imposter]="localPlayers[localRevealIndex].role === 'IMPOSTER'">
+          <span class="role-emoji">{{ localPlayers[localRevealIndex].role === 'IMPOSTER' ? '🕵️' : '🎭' }}</span>
+          <h2>
+            {{ localPlayers[localRevealIndex].name }}:
+            {{ localPlayers[localRevealIndex].role === 'IMPOSTER' ? 'You are the Imposter' : 'You are Crew' }}
+          </h2>
+        </div>
+
+        <div class="secret-panel crew-panel" *ngIf="localPlayers[localRevealIndex].role !== 'IMPOSTER'">
+          <span class="panel-label">YOUR SECRET WORD</span>
+          <strong class="panel-word">{{ localWord }}</strong>
+          <span class="panel-meta">Category: {{ localCategory }}</span>
+        </div>
+
+        <div class="secret-panel imposter-panel" *ngIf="localPlayers[localRevealIndex].role === 'IMPOSTER'">
+          <span class="panel-label">CATEGORY</span>
+          <strong class="panel-subword">{{ localCategory }}</strong>
+          <span class="panel-label" style="margin-top: 14px;">YOUR HINT</span>
+          <strong class="panel-subword">{{ localHint }}</strong>
+        </div>
+
+        <div class="sheet-actions">
+          <button class="dark-cta" type="button" (click)="nextLocalPlayer()">
+            {{ localRevealIndex + 1 < localPlayers.length ? 'Hide &amp; Pass to Next →' : 'Hide &amp; Start Discussion →' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- DISCUSSION -->
+      <div class="sheet-card" *ngIf="localPhase === 'discussion'">
+        <div class="role-banner">
+          <span class="role-emoji">🗣️</span>
+          <h2>Discussion Time</h2>
+          <p>Take turns giving a one-word clue, then vote out loud!</p>
+        </div>
+
+        <div class="sheet-actions">
+          <button class="red-cta" type="button" (click)="startLocalVoting()">
+            Open Ballot Box →
+          </button>
+        </div>
+      </div>
+
+      <!-- GROUP VOTE -->
+      <div class="sheet-card" *ngIf="localPhase === 'voting'">
+        <div class="role-banner">
+          <span class="role-emoji">🗳️</span>
+          <h2>Who is the group eliminating?</h2>
+          <p>Select the player everyone voted for.</p>
+        </div>
+
+        <div class="player-voting-list">
+          <button
+            *ngFor="let p of localPlayers; let i = index"
+            type="button"
+            class="vote-player"
+            [class.selected]="localSelectedIndex === i"
+            [disabled]="!p.active"
+            (click)="localSelectedIndex = i">
+            <span class="avatar-dot">👤</span>
+            <span class="vote-player-name">
+              {{ p.name }}
+              <small *ngIf="!p.active">(Eliminated)</small>
+            </span>
+            <span class="vote-check" *ngIf="localSelectedIndex === i">✓</span>
+          </button>
+        </div>
+
+        <div class="sheet-actions">
+          <button
+            class="red-cta"
+            type="button"
+            [disabled]="localSelectedIndex === null"
+            (click)="eliminateLocalPlayer()">
+            Eliminate Player
+          </button>
+        </div>
+      </div>
+
+      <!-- GAME OVER -->
+      <div class="sheet-card" *ngIf="localPhase === 'gameover'">
+        <div class="role-banner role-won">
+          <span class="role-emoji">🎉</span>
+          <h2>Round Complete!</h2>
+          <p>The secret word was <strong>{{ localWord }}</strong>.</p>
+        </div>
+
+        <div class="sheet-actions">
+          <button class="red-cta" type="button" (click)="playAgainLocal()">
+            Play Again (Same Players) ↻
+          </button>
+        </div>
+      </div>
+
+      <button class="quiet-link" type="button" (click)="exitLocalMode()">
+        Exit Pass &amp; Play
       </button>
     </ng-container>
 
