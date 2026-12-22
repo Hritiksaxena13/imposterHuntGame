@@ -34,6 +34,15 @@
   50% { opacity: 1; }
 }
 
+@keyframes floatDrift {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(8deg);
+  }
+}
+
 .page {
   position: relative;
   min-height: 100vh;
@@ -148,6 +157,45 @@
   right: 110px;
   background: #f0c24b;
   border: 4px dashed #ffffff;
+}
+
+.prop-emoji {
+  font-size: 48px;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.12));
+  animation: floatDrift 4s ease-in-out infinite;
+}
+
+.prop-knife-1 {
+  top: 150px;
+  left: 14%;
+  animation-delay: 0s;
+}
+
+.prop-spy-1 {
+  top: 165px;
+  right: 14%;
+  animation-delay: 0.7s;
+}
+
+.prop-shh-1 {
+  bottom: 180px;
+  left: 16%;
+  animation-delay: 1.4s;
+}
+
+.prop-mask-1 {
+  bottom: 190px;
+  right: 16%;
+  animation-delay: 2.1s;
+}
+
+.prop-knife-2 {
+  top: 330px;
+  left: 10%;
+  width: 58px;
+  height: 58px;
+  font-size: 30px;
+  animation-delay: 1s;
 }
 
 @media (max-width: 760px) {
