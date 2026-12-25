@@ -850,6 +850,11 @@ button:disabled {
   text-align: center;
 }
 
+.footer-note strong {
+  color: #e92836;
+  font-weight: 700;
+}
+
 /* =========================================
    MODE TOGGLE & PASS-AND-PLAY
    ========================================= */
