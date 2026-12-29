@@ -17,7 +17,7 @@ jobs:
           curl -f -sS -L \
             --max-time 30 \
             -w "\nHTTP Status: %{http_code}\nResponse Time: %{time_total}s\n" \
-            https://imposterhuntgame.onrender.com/ping \
+            https://imposterhuntgame.onrender.com/api/health \
             -H "User-Agent: keep-alive-bot" \
             -H "Accept: application/json"
 
