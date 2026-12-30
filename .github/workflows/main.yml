@@ -1,3 +1,4 @@
+
 name: Daily render ping
 
 on:
@@ -15,7 +16,8 @@ jobs:
           echo "Pinging Render backend..."
 
           curl -f -sS -L \
-            --max-time 30 \
+            --connect-timeout 30 \
+            --max-time 180 \
             -w "\nHTTP Status: %{http_code}\nResponse Time: %{time_total}s\n" \
             https://imposterhuntgame.onrender.com/api/health \
             -H "User-Agent: keep-alive-bot" \
